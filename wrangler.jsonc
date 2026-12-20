@@ -11,8 +11,8 @@
     "bindings": [{ "name": "STORE", "class_name": "Store" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Store"] }],
-  // 매일 한국 시간 아침 9시
+  // 매시간 정각 (각자 고른 알림 시간에 보냄)
   "triggers": {
-    "crons": ["0 0 * * *"]
+    "crons": ["0 * * * *"]
   }
 }

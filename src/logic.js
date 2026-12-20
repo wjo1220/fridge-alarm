@@ -59,12 +59,21 @@ export function cleanRecord(body) {
   if (!(warnDays >= 0 && warnDays <= 30)) warnDays = 3;
   let tz = Math.round(+body.tz);
   if (!(tz >= -840 && tz <= 840)) tz = -540; // 기본: 한국 시간
-  return { endpoint, items, warnDays, tz, updated: Date.now() };
+  let hour = Math.round(+body.hour);
+  if (!(hour >= 0 && hour <= 23)) hour = 9; // 기본: 아침 9시
+  return { endpoint, items, warnDays, tz, hour, updated: Date.now() };
 }
 
 export async function keyFor(endpoint) {
   const h = await crypto.subtle.digest("SHA-256", enc.encode(endpoint));
   return "sub:" + [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+// 지금이 이 사람이 고른 알림 시간인지 (예전 기록은 hour가 없으니 9시)
+export function isSendHour(rec, nowMs) {
+  const h = new Date(nowMs - rec.tz * 60000).getUTCHours();
+  const want = Number.isInteger(rec.hour) ? rec.hour : 9;
+  return h === want;
 }
 
 // tz = 휴대폰의 getTimezoneOffset() 값 (한국은 -540)

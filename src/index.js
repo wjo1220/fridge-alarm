@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { ensureVapid, sendPush, checkEndpoint, cleanRecord, keyFor, buildMessage } from "./logic.js";
+import { ensureVapid, sendPush, checkEndpoint, cleanRecord, keyFor, buildMessage, isSendHour } from "./logic.js";
 
 const SUBJECT = "https://fridge-alarm.eke413eke413.workers.dev";
 
@@ -47,11 +47,13 @@ export class Store extends DurableObject {
     await this.ctx.storage.put(k, rec);
     return sendPush(endpoint, this.vapid, SUBJECT);
   }
-  async daily() {
+  // 매시간 실행: 그 사람이 고른 시간일 때만 보냄
+  async hourly(nowMs) {
     const all = await this.ctx.storage.list({ prefix: "sub:" });
     let sent = 0;
     for (const [k, rec] of all) {
-      if (!buildMessage(rec, Date.now())) continue;
+      if (!isSendHour(rec, nowMs)) continue;
+      if (!buildMessage(rec, nowMs)) continue;
       try {
         const s = await sendPush(rec.endpoint, this.vapid, SUBJECT);
         if (s === 404 || s === 410) await this.ctx.storage.delete(k); // 앱을 지운 사람
@@ -89,9 +91,9 @@ export default {
       return json({ error: String((e && e.message) || e) }, 400);
     }
   },
-  // 매일 한국 시간 아침 9시 (UTC 0시)
+  // 매시간 정각 — 각자 고른 알림 시간에 맞춰 보냄
   async scheduled(event, env, ctx) {
     const store = env.STORE.get(env.STORE.idFromName("main"));
-    ctx.waitUntil(store.daily());
+    ctx.waitUntil(store.hourly(event.scheduledTime || Date.now()));
   },
 };
