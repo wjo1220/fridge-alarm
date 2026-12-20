@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>우리집 냉장고 유통기한 알리미</title>
 <meta name="description" content="냉장고에 넣은 음식과 유통기한을 기록하면 임박한 음식을 알려주는 무료 앱">
-<meta name="theme-color" content="#5aa9f5">
+<meta name="theme-color" content="#5aa9f5" id="tcolor">
+<script>try{if(localStorage.getItem("fridge-theme")==="dark"){document.documentElement.classList.add("dark");document.getElementById("tcolor").content="#1f3d66";}}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -191,6 +192,41 @@
   .ghost{flex:1;font-family:"Jua";font-size:15px;padding:12px 6px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);cursor:pointer}
   .ghost:active{background:var(--sky-soft)}
 
+
+  /* 다크모드 (맨 위 🌙 버튼) */
+  .hbtns{display:flex;align-items:center;gap:7px;position:relative;z-index:1}
+  .themeb{width:38px;height:38px;flex:none;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);background:rgba(255,255,255,.22);font-size:17px;line-height:1;cursor:pointer;padding:0}
+  .themeb:active{transform:scale(.93)}
+  html.dark{color-scheme:dark}
+  html.dark{--bg:#121a22;--card:#1b2631;--ink:#e6edf3;--sub:#8fa1b0;--line:#2a3846;
+    --mint-soft:#163a33;--sky-soft:#1a3150;--orange-soft:#3a2a16;--red-soft:#3d1f22}
+  html.dark .hero{background:linear-gradient(140deg,#24476a 0%,#1f3d66 55%,#2c3470 100%)}
+  html.dark .bell.off{background:#e6edf3;color:#1f3d66;border-color:#e6edf3}
+  html.dark .stat,html.dark .sheet,html.dark .selbar{background:var(--card)}
+  html.dark .stat,html.dark .card{box-shadow:0 4px 16px rgba(0,0,0,.35)}
+  html.dark input,html.dark select,html.dark .sbox input{background:#141e28;color:var(--ink)}
+  html.dark input:focus,html.dark select:focus{background:#16222e}
+  html.dark .places button,html.dark .nd,html.dark .selbtn,html.dark .ghost,html.dark .stepper button,html.dark .pick{background:#1f2c38;color:var(--ink)}
+  html.dark .places button.on{background:var(--sky-soft);color:#8cc4ff}
+  html.dark .nd.on{background:var(--sky);color:#fff}
+  html.dark .quick button,html.dark .ptabs,html.dark .stepper,html.dark .x,html.dark #selCancel,html.dark .sheet .close,html.dark .kmark,html.dark .item.nodate .badge{background:#24313e;color:var(--ink)}
+  html.dark .ptabs button.on{background:#2e3d4c;color:var(--ink);box-shadow:none}
+  html.dark .ptabs i,html.dark .sbox .sx{background:#2e3d4c;color:var(--sub)}
+  html.dark .ptabs button.on i,html.dark .qty{color:#8cc4ff}
+  html.dark .item{background:#18222c}
+  html.dark .item.warn{background:#2a2219;border-color:#5a3f1f}
+  html.dark .item.bad{background:#2c1c1f;border-color:#5c2a2e}
+  html.dark .item.picked{background:#33191c;border-color:#a04a4a}
+  html.dark .bar{background:#2a3846}
+  html.dark .badge{color:#5fe0bd}html.dark .item.warn .badge{color:#ffb466}html.dark .item.bad .badge{color:#ff8a8a}
+  html.dark .del{background:#18222c;border-color:#2d6b5a;box-shadow:0 2px 0 #1e4a3e;color:#5fe0bd}
+  html.dark .freq button{background:#2a2219;border-color:#5a3f1f}
+  html.dark .alert.warn{border-color:#5a3f1f}html.dark .alert.ok{border-color:#245247}
+  html.dark .tip,html.dark .toast{background:#e6edf3;color:#121a22}
+  html.dark .tip::before{border-bottom-color:#e6edf3}
+  html.dark .modal{background:rgba(0,0,0,.55)}
+  html.dark .fab{border-color:#121a22}
+  html.dark .dph{color:#7d8f9e}
   /* 시작 화면 */
   #intro{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
     background:linear-gradient(140deg,#7fd3f7 0%,#5aa9f5 55%,#7b8cf5 100%);color:#fff;transition:opacity .4s ease}
@@ -217,7 +253,8 @@
 <div class="wrap">
   <div class="hero">
     <h1>🧊 우리집 냉장고</h1>
-    <button class="bell off" id="bell">🔔 알림 켜기</button>
+    <div class="hbtns"><button class="themeb" id="themeb" aria-label="화면 밝기 바꾸기">🌙</button>
+<button class="bell off" id="bell">🔔 알림 켜기</button></div>
   </div>
 
   <div class="stats">
@@ -563,6 +600,9 @@ $("fab").onclick=()=>{renderFreq();markKinds("#kinds",kind);place=filter;documen
 $("aClose").onclick=()=>sheet("addModal",false);
 $("addModal").onclick=e=>{if(e.target.id==="addModal")sheet("addModal",false);};
 $("bell").onclick=()=>sheet("sModal",true);
+function applyTheme(d){document.documentElement.classList.toggle("dark",d);$("themeb").textContent=d?"☀️":"🌙";$("tcolor").content=d?"#1f3d66":"#5aa9f5";}
+applyTheme(document.documentElement.classList.contains("dark"));
+$("themeb").onclick=()=>{const d=!document.documentElement.classList.contains("dark");applyTheme(d);try{localStorage.setItem("fridge-theme",d?"dark":"light");}catch(e){}toast(d?"🌙 어두운 화면":"☀️ 밝은 화면");};
 $("sClose").onclick=()=>sheet("sModal",false);
 $("sModal").onclick=e=>{if(e.target.id==="sModal")sheet("sModal",false);};
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}
