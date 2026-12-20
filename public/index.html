@@ -404,7 +404,7 @@ function daysLeft(s){const t=new Date();t.setHours(0,0,0,0);return Math.round((n
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function toast(m,undo){const t=$("toast");t.textContent=m;
   if(undo){const b=document.createElement("button");b.textContent="되돌리기";b.onclick=()=>{undo();t.classList.remove("show");};t.appendChild(b);}
-  t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),undo?4000:1800);}
+  t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),undo?3000:1000);}
 
 function loadLocal(){try{localStorage.removeItem("fridge-temp");}catch(e){}try{items=JSON.parse(localStorage.getItem("fridge-items")||"[]");warnDays=+(localStorage.getItem("fridge-days")||3);const h=parseInt(localStorage.getItem("fridge-hour"),10);if(h>=0&&h<=23)alarmHour=h;}catch(e){}}
 function saveLocal(){try{localStorage.setItem("fridge-items",JSON.stringify(items));localStorage.setItem("fridge-days",warnDays);localStorage.setItem("fridge-hour",alarmHour);}catch(e){}if(typeof syncPush==="function")syncPush();}
