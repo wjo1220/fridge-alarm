@@ -605,9 +605,10 @@ async function enablePush(){
   finally{busy(false);renderPush();}
 }
 async function disablePush(){
-  try{const sub=await getSub();if(sub){await api("unsubscribe",JSON.stringify({endpoint:sub.endpoint})).catch(()=>{});await sub.unsubscribe();}}catch(e){}
+  // 화면은 바로 꺼짐으로. 서버 목록에서만 빼고 휴대폰의 알림 연결은 남겨 둠 → 다시 켤 때 빠름
   try{localStorage.removeItem("fridge-push");}catch(e){}
   toast("알림을 껐어요");renderPush();
+  try{const sub=await getSub();if(sub)await api("unsubscribe",JSON.stringify({endpoint:sub.endpoint})).catch(()=>{});}catch(e){}
 }
 let syncT;
 function syncPush(){
