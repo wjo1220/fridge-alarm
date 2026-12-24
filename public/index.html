@@ -227,6 +227,11 @@
   html.dark .modal{background:rgba(0,0,0,.55)}
   html.dark .fab{border-color:#121a22}
   html.dark .dph{color:#7d8f9e}
+
+  /* 좁은 화면·낮은 화면 (접은 화면, 화면 분할) */
+  .hero h1{white-space:nowrap}
+  @media (max-width:400px){.hero h1{font-size:23px}.hero{padding-left:16px;padding-right:14px}}
+  @media (max-height:480px){.fab{left:auto;right:16px;transform:none;font-size:16px;padding:10px 18px;border-width:2px}.fab:active{transform:scale(.96)}}
   /* 시작 화면 */
   #intro{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
     background:linear-gradient(140deg,#7fd3f7 0%,#5aa9f5 55%,#7b8cf5 100%);color:#fff;transition:opacity .4s ease}
@@ -665,6 +670,36 @@ function fit(){document.documentElement.style.setProperty('--vvh',vv.height+'px'
 vv.addEventListener('resize',fit);fit();
 document.addEventListener('focusin',function(e){var t=e.target;if(!t.matches||!t.matches('.sheet input,.sheet select,.sheet textarea'))return;
 setTimeout(function(){t.scrollIntoView({block:'center',behavior:'smooth'});},300);});})();
+</script>
+<script>
+/* 접기·펼치기·화면 분할로 페이지가 새로 열려도 입력 중인 내용과 화면 상태를 되살림 (sessionStorage) */
+(function(){
+var K="fridge-draft",tm;
+function grab(){var open=$("addModal").classList.contains("show");
+  return {tab:filter,q:query,y:Math.round(scrollY),add:open?{name:$("name").value,date:$("date").value,noDate:noDate,place:place,kind:kind,qty:addQty,sy:document.querySelector("#addModal .sheet").scrollTop}:null};}
+function save(){try{sessionStorage.setItem(K,JSON.stringify(grab()));}catch(e){}}
+function soon(){clearTimeout(tm);tm=setTimeout(save,250);}
+["input","change","click"].forEach(function(t){document.addEventListener(t,soon,true);});
+addEventListener("scroll",soon,{passive:true});
+document.querySelector("#addModal .sheet").addEventListener("scroll",soon,{passive:true});
+addEventListener("resize",save);addEventListener("pagehide",save);
+document.addEventListener("visibilitychange",function(){if(document.hidden)save();});
+var d;try{d=JSON.parse(sessionStorage.getItem(K)||"null");}catch(e){}
+if(!d)return;
+try{
+  if(d.tab&&d.tab!==filter)setTab(d.tab);
+  if(d.q){$("q").value=d.q;query=d.q;render();}
+  var a=d.add;
+  if(a){$("fab").onclick();
+    if(a.place){place=a.place;document.querySelectorAll("#places button").forEach(function(x){x.classList.toggle("on",x.dataset.p===place);});}
+    if(a.kind){kind=a.kind;markKinds("#kinds",kind);}
+    if(a.name){$("name").value=a.name;$("name").dispatchEvent(new Event("input"));}
+    if(a.noDate)setNoDate(true);else if(a.date){$("date").value=a.date;updPh();}
+    if(a.qty>1){addQty=a.qty;$("qty").textContent=a.qty;}
+    setTimeout(function(){document.querySelector("#addModal .sheet").scrollTop=a.sy||0;},60);}
+  setTimeout(function(){scrollTo(0,d.y||0);},60);
+}catch(e){}
+})();
 </script>
 </body>
 </html>
