@@ -162,6 +162,7 @@
   .modal{position:fixed;inset:0;background:rgba(30,45,60,.35);display:none;align-items:center;justify-content:center;z-index:8;padding:20px}
   .modal.show{display:flex}
   .sheet{background:#fff;border-radius:26px;padding:22px;width:100%;max-width:300px;text-align:center;animation:in .25s}
+  #modal .sheet{max-height:calc(var(--vvh,100dvh) - 40px);overflow-y:auto;overscroll-behavior:contain}
   .sheet .big{font-size:56px}
   .sheet h3{font-family:"Jua";font-weight:400;font-size:22px;margin:4px 0}
   .sheet p{color:var(--sub);font-size:14px;margin:0 0 16px}
@@ -382,7 +383,7 @@ const ICONS = [
   [["토마토"],"🍅"],[["당근"],"🥕"],[["고구마"],"🍠"],[["감자"],"🥔"],[["양파"],"🧅"],[["마늘"],"🧄"],
   [["브로콜리"],"🥦"],[["오이"],"🥒"],[["가지"],"🍆"],[["옥수수"],"🌽"],[["고추","청양"],"🌶️"],[["파프리카","피망"],"🫑"],
   [["버섯","표고","팽이","새송이"],"🍄"],[["아보카도"],"🥑"],[["콩","낫또"],"🫘"],[["두부"],"TOFU"],
-  [["상추","양상추","배추","양배추","시금치","깻잎","채소","야채","샐러드","김치","부추","대파","쪽파"],"🥚"],
+  [["상추","양상추","배추","양배추","시금치","깻잎","채소","야채","샐러드","김치","부추","대파","쪽파"],"🥬"],
   [["빵","식빵","베이글","바게트"],"🍞"],[["케이크","케익"],"🍰"],[["떡"],"🍡"],[["밥","햇반"],"🍚"],
   [["만두"],"🥟"],[["피자"],"🍕"],[["햄버거","버거"],"🍔"],[["라면","국수","면","우동","파스타"],"🍜"],
   [["국","찌개","탕","카레","수프"],"🍲"],[["반찬","도시락"],"🍱"],[["초콜릿","초코"],"🍫"],[["과자","쿠키"],"🍪"],
